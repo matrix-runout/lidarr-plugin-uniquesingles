@@ -99,5 +99,58 @@ public sealed class StaleInstallCleanupTests : IDisposable
     public void Returns_nothing_when_the_plugin_folder_does_not_exist()
     {
         Assert.Empty(StaleInstallCleanup.FindStaleCopies(Path.Combine(_root, "missing"), UniqueSinglesPlugin.RepositoryOwner, Running));
+        Assert.Empty(StaleInstallCleanup.FindForkCopiesToRetire(Path.Combine(_root, "missing"), ForkRetirement.OriginalOwner));
+    }
+
+    private List<string> Retire() =>
+        StaleInstallCleanup.FindForkCopiesToRetire(_root, ForkRetirement.OriginalOwner, path => _versions.TryGetValue(path, out var v) ? v : null);
+
+    [Fact]
+    public void Retires_every_fork_copy_once_the_original_is_installed()
+    {
+        var current = Install(UniqueSinglesPlugin.RepositoryOwner, Running);
+        var previous = Install("previous-owner", new Version(1, 1, 0, 13));
+        Install(ForkRetirement.OriginalOwner, new Version(1, 0, 2, 194));
+
+        Assert.Equal(new[] { current, previous }.OrderBy(p => p), Retire().OrderBy(p => p));
+    }
+
+    [Fact]
+    public void Keeps_the_fork_while_the_original_is_not_installed()
+    {
+        Install(UniqueSinglesPlugin.RepositoryOwner, Running);
+        Install("previous-owner", new Version(1, 1, 0, 13));
+
+        Assert.Empty(Retire());
+    }
+
+    [Fact]
+    public void Never_retires_the_original_or_other_1_0_builds()
+    {
+        Install(ForkRetirement.OriginalOwner, new Version(1, 0, 2, 194));
+        Install("someone-else", new Version(1, 0, 2, 100));
+
+        Assert.Empty(Retire());
+    }
+
+    [Fact]
+    public void Skips_a_fork_copy_whose_version_cannot_be_read()
+    {
+        Install(ForkRetirement.OriginalOwner, new Version(1, 0, 2, 194));
+        var unreadable = Install(UniqueSinglesPlugin.RepositoryOwner, Running);
+        _versions.Remove(Path.Combine(unreadable, StaleInstallCleanup.AssemblyFileName));
+
+        Assert.Empty(Retire());
+    }
+
+    [Fact]
+    public void Health_check_warns_and_points_to_the_original()
+    {
+        var check = new ForkRetirement().Check();
+
+        Assert.Equal(NzbDrone.Core.HealthCheck.HealthCheckResult.Warning, check.Type);
+        Assert.Equal(typeof(ForkRetirement), check.Source);
+        Assert.Contains(ForkRetirement.OriginalUrl, check.Message);
+        Assert.Equal(ForkRetirement.InstructionsUrl, check.WikiUrl.FullUri);
     }
 }

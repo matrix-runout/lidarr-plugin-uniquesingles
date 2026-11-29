@@ -39,24 +39,85 @@ public class StaleInstallCleanup : IHandle<ApplicationStartedEvent>
         try
         {
             var pluginRoot = _appFolderInfo.GetPluginPath();
+
+            // The fork is retired. Once the original plugin is installed, remove every copy of the fork so only the
+            // original loads after the next restart.
+            var forkCopies = FindForkCopiesToRetire(pluginRoot, ForkRetirement.OriginalOwner);
+            if (forkCopies.Count > 0)
+            {
+                foreach (var folder in forkCopies)
+                {
+                    Delete(folder);
+                    _logger.Warn("Removed the retired Unique Singles fork at {0} because the original plugin from {1} is installed. Restart Lidarr to finish the switch. Your Unique Singles settings are kept.", folder, ForkRetirement.OriginalUrl);
+                }
+
+                return;
+            }
+
             var ownVersion = typeof(StaleInstallCleanup).Assembly.GetName().Version;
 
             foreach (var folder in FindStaleCopies(pluginRoot, UniqueSinglesPlugin.RepositoryOwner, ownVersion))
             {
-                Directory.Delete(folder, true);
+                Delete(folder);
                 _logger.Warn("Removed an older copy of the Unique Singles plugin at {0}. It was left behind when the plugin's GitHub repository moved. Restart Lidarr to finish removing it.", folder);
-
-                var ownerFolder = Path.GetDirectoryName(folder);
-                if (ownerFolder != null && Directory.Exists(ownerFolder) && Directory.GetFileSystemEntries(ownerFolder).Length == 0)
-                {
-                    Directory.Delete(ownerFolder);
-                }
             }
         }
         catch (Exception ex)
         {
-            _logger.Warn(ex, "Couldn't check for an older copy of the Unique Singles plugin. If System > Plugins lists Unique Singles twice, uninstall both and install from {0}.", UniqueSinglesPlugin.RepositoryUrl);
+            _logger.Warn(ex, "Couldn't check for other copies of the Unique Singles plugin. If System > Plugins lists Unique Singles twice, uninstall both and install from {0}.", ForkRetirement.OriginalUrl);
         }
+    }
+
+    private static void Delete(string folder)
+    {
+        Directory.Delete(folder, true);
+
+        var ownerFolder = Path.GetDirectoryName(folder);
+        if (ownerFolder != null && Directory.Exists(ownerFolder) && Directory.GetFileSystemEntries(ownerFolder).Length == 0)
+        {
+            Directory.Delete(ownerFolder);
+        }
+    }
+
+    /// <summary>
+    /// When the original plugin is installed under plugins/&lt;originalOwner&gt;/lidarr-plugin-uniquesingles, returns the
+    /// folders under every other owner that hold a build of this fork (1.1 and later), including the running copy.
+    /// Returns nothing while the original isn't installed, so the fork never removes the only working copy.
+    /// </summary>
+    internal static List<string> FindForkCopiesToRetire(string? pluginRoot, string originalOwner, Func<string, Version?>? readVersion = null)
+    {
+        readVersion ??= ReadVersion;
+
+        var copies = new List<string>();
+
+        if (string.IsNullOrWhiteSpace(pluginRoot) || !Directory.Exists(pluginRoot))
+        {
+            return copies;
+        }
+
+        if (!File.Exists(Path.Combine(pluginRoot, originalOwner, PluginFolderName, AssemblyFileName)))
+        {
+            return copies;
+        }
+
+        foreach (var ownerFolder in Directory.GetDirectories(pluginRoot))
+        {
+            if (string.Equals(Path.GetFileName(ownerFolder), originalOwner, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var candidate = Path.Combine(ownerFolder, PluginFolderName);
+            var assemblyPath = Path.Combine(candidate, AssemblyFileName);
+            var version = File.Exists(assemblyPath) ? readVersion(assemblyPath) : null;
+
+            if (version != null && version >= FirstForkVersion)
+            {
+                copies.Add(candidate);
+            }
+        }
+
+        return copies;
     }
 
     /// <summary>
