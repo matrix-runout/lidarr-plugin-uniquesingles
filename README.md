@@ -46,13 +46,11 @@ Your Unique Singles entries under **Settings → Connect** and **Settings → Me
 
 ### Installed before the move to matrix-runout?
 
-This fork moved to `matrix-runout/lidarr-plugin-uniquesingles` from its previous GitHub account. For the same folder reason, an update from the new location installs a second copy next to the old one. Reinstall once:
+This fork moved to `matrix-runout/lidarr-plugin-uniquesingles` from its previous GitHub account. Your existing install keeps working, and Lidarr still finds updates because GitHub redirects the old address. For the same folder reason, though, the first update after the move installs into a new folder next to the old one.
 
-1. Go to **System → Plugins** and uninstall Unique Singles.
-2. Install it again from `https://github.com/matrix-runout/lidarr-plugin-uniquesingles`.
-3. Restart Lidarr.
+The current release removes the old copy on its first start and logs a warning asking you to restart Lidarr. After one restart, a single copy loads. Lidarr keeps your Unique Singles settings. The cleanup only removes this fork's own 1.1.x builds, never the original `jtstothard` plugin.
 
-Your Unique Singles settings are kept.
+If **System → Plugins** still lists Unique Singles twice after the restart, uninstall both, install from `https://github.com/matrix-runout/lidarr-plugin-uniquesingles`, and restart Lidarr.
 
 ## Configuration
 
