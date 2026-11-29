@@ -47,6 +47,7 @@
     <Compile Include="UniqueSinglesScanTaskTests.cs" />
     <Compile Include="AssemblySmokeTests.cs" />
     <Compile Include="PluginIdentitySmokeTests.cs" />
+    <Compile Include="StaleInstallCleanupTests.cs" />
   </ItemGroup>
 
   <ItemGroup>

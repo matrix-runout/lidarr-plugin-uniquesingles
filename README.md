@@ -6,51 +6,22 @@ When Lidarr monitors an artist, it tracks all release types — albums, EPs, and
 
 **Example:** You download Chappell Roan's single "HOT TO GO!" and later download the album "The Rise and Fall of a Midwest Princess". Unique Singles detects that "HOT TO GO!" on the single matches the album track, unmonitors the single, and deletes its files.
 
-## What's different in this fork
+## This fork is retired
 
-This fork follows the original plugin and adds two changes:
+This fork no longer publishes releases. Its changes are in the [original plugin](https://github.com/jtstothard/lidarr-plugin-uniquesingles), or on their way there, and the original has safety fixes this fork doesn't. The repository stays only to test pull requests for the original.
 
-- **Lidarr 4.x support.** Each release includes a .NET 10 build for Lidarr 4.x as well as the .NET 8 build for Lidarr 3.x. Lidarr installs the one that matches its own .NET version.
-- **Quieter logs.** Per-track match details for singles that are skipped or kept log at Debug instead of Info, so a full-library scan no longer fills Lidarr's log files. See [Logs](#logs).
+If you installed Unique Singles from this fork, switch to the original:
 
-The fork's earlier fixes were merged into the original plugin ([#27](https://github.com/jtstothard/lidarr-plugin-uniquesingles/pull/27) to [#32](https://github.com/jtstothard/lidarr-plugin-uniquesingles/pull/32)). Fork releases are numbered 1.1.0.x and the original plugin's are 1.0.2.x, so Lidarr won't treat an original-plugin release as an update to this fork.
+1. Update the fork one last time: in **System → Plugins**, install from `https://github.com/matrix-runout/lidarr-plugin-uniquesingles` and restart Lidarr. **System → Status** then shows a warning that the fork is retired.
+2. In **System → Plugins**, install from `https://github.com/jtstothard/lidarr-plugin-uniquesingles`.
+3. Restart Lidarr. On this start the fork finds the original, removes itself, and logs a warning asking for another restart.
+4. Restart Lidarr again. Only the original plugin loads.
 
-## Requirements
+Lidarr, not the plugin, stores your Unique Singles entries under **Settings → Connect** and **Settings → Metadata**, so the switch keeps them.
 
-- **Lidarr nightly branch** — plugin support is not available in the stable release channel.
-- Lidarr 3.x (.NET 8) or Lidarr 4.x (.NET 10).
+If **System → Plugins** still lists Unique Singles twice after the second restart, uninstall the `matrix-runout` copy and restart Lidarr.
 
-## Installation
-
-1. Open Lidarr and go to **System → Plugins** (or **Settings → General → Plugins** on some builds)
-2. Paste the repository URL:
-
-   ```
-   https://github.com/matrix-runout/lidarr-plugin-uniquesingles
-   ```
-
-3. Click **Install**
-4. When Lidarr reports that it installed the plugin, restart Lidarr. The plugin loads on the next start.
-
-To update, install from the same URL again and restart Lidarr.
-
-### Switching from the original plugin
-
-This repository is a maintained fork of [jtstothard/lidarr-plugin-uniquesingles](https://github.com/jtstothard/lidarr-plugin-uniquesingles). Lidarr installs each plugin into a folder named after its GitHub owner and loads every plugin folder it finds, so the two versions do not replace each other. If the original plugin is installed, remove it before installing this one:
-
-1. Go to **System → Plugins** and uninstall the `jtstothard` Unique Singles plugin.
-2. Restart Lidarr.
-3. Install this fork using the steps above.
-
-Your Unique Singles entries under **Settings → Connect** and **Settings → Metadata** are stored by Lidarr, not by the plugin, so they are kept.
-
-### Installed before the move to matrix-runout?
-
-This fork moved to `matrix-runout/lidarr-plugin-uniquesingles` from its previous GitHub account. Your existing install keeps working, and Lidarr still finds updates because GitHub redirects the old address. For the same folder reason, though, the first update after the move installs into a new folder next to the old one.
-
-The current release removes the old copy on its first start and logs a warning asking you to restart Lidarr. After one restart, a single copy loads. Lidarr keeps your Unique Singles settings. The cleanup only removes this fork's own 1.1.x builds, never the original `jtstothard` plugin.
-
-If **System → Plugins** still lists Unique Singles twice after the restart, uninstall both, install from `https://github.com/matrix-runout/lidarr-plugin-uniquesingles`, and restart Lidarr.
+The original plugin releases a build for Lidarr 3.x and one for Lidarr 4.x. Until [issue #64](https://github.com/jtstothard/lidarr-plugin-uniquesingles/issues/64) lands there, it logs routine scan decisions at Info, so a full scan writes more log lines than the fork did.
 
 ## Configuration
 
@@ -130,7 +101,7 @@ Singles that are kept because they have exclusive tracks (`keep-exclusive`) or s
 
 ## Credits
 
-Unique Singles was created by [Jay Stothard (jtstothard)](https://github.com/jtstothard). See [What's different in this fork](#whats-different-in-this-fork) for what this fork adds. If you find the plugin useful, you can support the original author on [Ko-fi](https://ko-fi.com/trshpotato).
+Unique Singles was created by [Jay Stothard (jtstothard)](https://github.com/jtstothard). See [This fork is retired](#this-fork-is-retired) to switch to the original. If you find the plugin useful, you can support the original author on [Ko-fi](https://ko-fi.com/trshpotato).
 
 ## License
 

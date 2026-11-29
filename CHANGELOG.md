@@ -6,6 +6,7 @@ All notable changes to Unique Singles will be documented in this file.
 
 ### Fork changes
 
+- The fork is retired, and this is its last release. **System → Status** shows a warning pointing to the original plugin at `jtstothard/lidarr-plugin-uniquesingles`. Once you install the original, the fork removes itself on the next start and logs a warning asking you to restart Lidarr; after that restart only the original loads, with your settings. See "This fork is retired" in the README.
 - The fork moved to `matrix-runout/lidarr-plugin-uniquesingles`, and the plugin now reports that repository to Lidarr. Lidarr installs the first update after the move into a new plugin folder, so the plugin now removes the copy under the previous owner on its first start and logs a warning asking you to restart Lidarr. After the restart, one copy loads. Only this fork's 1.1.x builds are removed, never the original `jtstothard` plugin. See the README.
 
 This release is published from the fork at matrix-runout/lidarr-plugin-uniquesingles. It includes every upstream change below, up to upstream 1.0.2.130, plus these fork changes:
